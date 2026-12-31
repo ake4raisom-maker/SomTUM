@@ -1,1018 +1,184 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Safety Tag - บัตรข้อมูลฉุกเฉิน NFC</title>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --primary: #1d4ed8;
-      --primary-dark: #1e40af;
-      --danger: #dc2626;
-      --danger-dark: #991b1b;
-      --danger-bg: #fef2f2;
-      --success: #15803d;
-      --success-bg: #f0fdf4;
-      --warn: #d97706;
-      --dark: #0f172a;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 14px 14px 48px;
-    }
-
-    /* Header Manager */
-    .hero-card {
-      background: var(--dark);
-      color: #ffffff;
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
-    }
-
-    .hero-top {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .hero-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: var(--danger);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .hero-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin: 0;
-      line-height: 1.2;
-    }
-
-    .hero-sub {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      margin: 4px 0 0;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.1s, opacity 0.15s;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-sm {
-      padding: 9px 13px;
-      font-size: 0.85rem;
-      border-radius: 10px;
-    }
-
-    .btn-block {
-      width: 100%;
-    }
-
-    .btn-amber {
-      background: #f59e0b;
-      color: #111827;
-    }
-
-    .btn-ghost-light {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #ffffff;
-    }
-
-    .btn-line {
-      background: #06c755;
-      color: #ffffff;
-    }
-
-    .btn-outline {
-      background: #ffffff;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-    }
-
-    /* Cards & Forms */
-    .card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-    }
-
-    .card-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      margin: 0 0 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: #1e293b;
-    }
-
-    .req {
-      color: var(--danger);
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 13px;
-      font-size: 1rem;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      background: #ffffff;
-      color: var(--text);
-      font-family: inherit;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-    }
-
-    .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 380px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Saved Tag Item */
-    .tag-item {
-      border: 1.5px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #f8fafc;
-    }
-
-    .tag-item-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .tag-badge {
-      background: #fee2e2;
-      color: var(--danger-dark);
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      white-space: nowrap;
-    }
-
-    .byte-pill {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      margin-bottom: 10px;
-    }
-
-    .byte-ok {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .byte-warn {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .tag-btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .tag-btn-sub {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    /* Emergency Mode */
-    .em-banner {
-      background: linear-gradient(135deg, #dc2626, #991b1b);
-      color: #ffffff;
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.25);
-    }
-
-    .em-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .em-pill {
-      background: rgba(255, 255, 255, 0.2);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .em-profile {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .em-name {
-      font-size: 1.45rem;
-      font-weight: 900;
-      margin: 0;
-      line-height: 1.25;
-    }
-
-    .blood-box {
-      background: #ffffff;
-      color: var(--danger);
-      border-radius: 14px;
-      padding: 8px 14px;
-      text-align: center;
-      min-width: 78px;
-      flex-shrink: 0;
-    }
-
-    .blood-label {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: var(--muted);
-      display: block;
-    }
-
-    .blood-val {
-      font-size: 1.65rem;
-      font-weight: 900;
-      line-height: 1.1;
-    }
-
-    .med-box {
-      background: var(--danger-bg);
-      border: 2px solid #fca5a5;
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-
-    .med-title {
-      color: var(--danger-dark);
-      font-weight: 800;
-      font-size: 0.92rem;
-      margin: 0 0 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .med-text {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: #7f1d1d;
-      margin: 0;
-    }
-
-    .call-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--success);
-      color: #ffffff;
-      text-decoration: none;
-      padding: 14px 16px;
-      border-radius: 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
-    }
-
-    .call-btn-secondary {
-      background: var(--primary);
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.2);
-    }
-
-    .call-btn-1669 {
-      background: var(--danger);
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
-    }
-
-    .call-info-title {
-      font-size: 0.85rem;
-      opacity: 0.92;
-      display: block;
-    }
-
-    .call-info-num {
-      font-size: 1.2rem;
-      font-weight: 900;
-      display: block;
-    }
-
-    .gps-result {
-      margin-top: 12px;
-      padding: 12px;
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.88rem;
-    }
-
-    .gps-share-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    /* Toast & Modal */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #ffffff;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      z-index: 999;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      display: none;
-      max-width: 90vw;
-      text-align: center;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 900;
-    }
-
-    .modal-box {
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 20px;
-      width: 100%;
-      max-width: 380px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ร้านส้มตำลุงเล็ก</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6faee;--card:#fff;--tx:#1f2d1a;--line:#d6e3c4;--g:#2f6b2a;--o:#c2500f}
+body.dark{--bg:#14200f;--card:#1e2d18;--tx:#eef6e6;--line:#38502c;--g:#8fce6e;--o:#ff9a4d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:Kanit,sans-serif;font-weight:300;background:var(--bg);color:var(--tx)}
+header,main{max-width:900px;margin:auto;padding:10px}
+header{display:flex;align-items:center;gap:8px}
+header svg{width:100%;height:52px}
+.logo{height:52px;max-width:140px;object-fit:contain}.cover{width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:12px;margin-bottom:8px}
+nav{display:flex;gap:4px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:8px;justify-content:center;border-bottom:3px solid var(--o);z-index:2}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 11px}
+button{cursor:pointer;white-space:nowrap}
+.on,.pri{background:var(--o);border-color:var(--o);color:#fff;font-weight:500}
+body.dark .on,body.dark .pri{color:#1c1005}
+input,select,textarea{max-width:100%}
+h2{color:var(--g);font-size:1.2rem;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.item{text-align:center;white-space:normal;padding:8px}
+.item .pic{font-size:44px;display:block}
+.item img{width:100%;height:80px;object-fit:cover;border-radius:8px}
+.item:disabled{opacity:.4}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:4px 0}
+.bar{height:12px;background:var(--o);border-radius:4px;min-width:2px}
+dialog{background:var(--bg);color:var(--tx);border:2px solid var(--g);border-radius:14px;width:min(400px,94vw)}
+dialog label{display:block;margin:8px 0}
+.warn{color:var(--o);font-weight:500}
+.thumb{display:inline-block;width:40px;height:40px;vertical-align:middle;text-align:center}.thumb img{width:40px;height:40px;object-fit:cover;border-radius:6px}.thumb .pic{font-size:28px}
+.mark{font-size:36px}.shopname{font-size:1.5rem;color:var(--o)}
+.kpi{margin:0;text-align:center}.kpi b{display:block;font-size:1.4rem;font-weight:700;color:var(--o)}
+.cols{display:flex;align-items:flex-end;gap:2px;margin-top:8px}.cols div{flex:1;text-align:center;min-width:0}.cols i{display:block;background:var(--o);border-radius:4px 4px 0 0}.cols small{font-size:.6rem;white-space:nowrap}
+.donut{width:120px;height:120px;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 38%,#000 39%);mask:radial-gradient(circle,transparent 38%,#000 39%)}
+table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:5px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+.receipt{background:#fff;color:#000;padding:14px;font-size:.9rem}
+</style>
 </head>
 <body>
+<header>
+<div id="brand" style="flex:1"><svg viewBox="0 0 300 52" role="img" aria-label="ร้านส้มตำลุงเล็ก"><circle cx="26" cy="26" r="24" fill="#2f6b2a"/><text x="26" y="37" text-anchor="middle" font-size="32" font-weight="700" fill="#fff" font-family="Kanit">ส</text><text x="58" y="36" font-size="26" font-weight="700" font-family="Kanit" fill="#e8620f">ส้มตำลุงเล็ก</text></svg></div>
+<button onclick="dark()" aria-label="โหมดมืด">🌓</button>
+</header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<dialog id="msg"></dialog>
+<script>
+if(/ Line\//i.test(navigator.userAgent)&&!location.search.includes('openExternalBrowser')){const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u)}
+const $=s=>document.querySelector(s),KEY='somtam_lunglek_v1',ST=['รับออเดอร์','กำลังทำ','พร้อมเสิร์ฟ','เสร็จแล้ว','ยกเลิก'],PAY={cash:'เงินสด',pp:'พร้อมเพย์'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=t=>new Date(t).toDateString(),baht=n=>n.toLocaleString('th-TH')+' ฿';
+let db,tab='cust',role=null,cat='f',cart={cust:[],shop:[]},f={mode:'รับเอง',pay:'cash',where:'กลับบ้าน'},range=7,manage=false,user='';
+const shop=()=>db.info.name||'ร้านส้มตำลุงเล็ก';
 
-  <div class="container">
-    <!-- ==================== EMERGENCY VIEW ==================== -->
-    <div id="emergencyView" class="hidden">
-      <div class="em-banner">
-        <div class="em-top-row">
-          <span class="em-pill">บัตรฉุกเฉิน • SAFETY TAG</span>
-          <span class="em-pill" id="emTagId">TAG-01</span>
-        </div>
-        <div class="em-profile">
-          <div>
-            <h1 class="em-name" id="emName">-</h1>
-          </div>
-          <div class="blood-box">
-            <span class="blood-label">กรุ๊ปเลือด</span>
-            <span class="blood-val" id="emBlood">-</span>
-          </div>
-        </div>
-      </div>
+function seed(){
+ const somtam='มะละกอ:1,มะนาว:1',ex='ใส่ปู:0,ใส่ปลาร้า:0,เพิ่มไข่เค็ม:10';
+ const F=[['ส้มตำไทย',50,'🥗',somtam,1],['ส้มตำปูปลาร้า',50,'🦀',somtam,1],['ตำซั่ว',60,'🍜',somtam,1],['ตำถาด',150,'🥘','มะละกอ:3,มะนาว:2',1],['ไก่ย่างครึ่งตัว',120,'🍗','ไก่:1'],['คอหมูย่าง',80,'🥩','หมู:1'],['ลาบหมู',70,'🌿','หมู:1,มะนาว:1'],['น้ำตกหมู',70,'🍖','หมู:1,มะนาว:1'],['ต้มแซ่บกระดูกอ่อน',90,'🍲','หมู:1,มะนาว:1'],['ข้าวเหนียว',10,'🍚','ข้าวเหนียว:1']];
+ const D=[['น้ำเปล่า',10,'💧'],['น้ำแข็งแก้ว',5,'🧊'],['โค้ก',20,'🥤'],['โซดา',15,'🫧'],['ชาเย็น',35,'🧋'],['ชามะนาว',35,'🍋'],['กาแฟเย็น',40,'☕'],['น้ำมะพร้าว',40,'🥥'],['น้ำกระเจี๊ยบ',25,'🌺'],['น้ำอัญชันมะนาว',30,'🍹']];
+ const menu=[...F.map((x,i)=>({id:i+1,n:x[0],p:x[1],img:x[2],c:'f',use:x[3],spicy:!!x[4],ex:x[4]?ex:'',on:true})),...D.map((x,i)=>({id:i+11,n:x[0],p:x[1],img:x[2],c:'d',use:'',spicy:false,ex:'',on:true}))];
+ const stock=[['มะละกอ',60,15,'จาน'],['มะนาว',80,20,'ส่วน'],['ไก่',8,10,'ครึ่งตัว'],['หมู',40,10,'ที่'],['ข้าวเหนียว',100,20,'ห่อ']].map(([n,q,min,u])=>({n,q,min,u}));
+ const orders=[],r=n=>Math.floor(Math.random()*n);let no=100;
+ for(let d=29;d>=0;d--)for(let k=8+r(12);k>0;k--){const t=new Date();t.setDate(t.getDate()-d);t.setHours(9+r(12),r(60));if(t>Date.now())continue;
+  const items=Array.from({length:1+r(4)},()=>{const m=menu[Math.random()<.65?r(10):10+r(10)];return{id:m.id,n:m.n,p:m.p,q:1+r(2),o:''}});
+  orders.push({no:++no,t:+t,src:Math.random()<.3?'online':'shop',where:'กลับบ้าน',items,total:items.reduce((a,i)=>a+i.p*i.q,0),status:3,pay:Math.random()<.55?'cash':'pp'})}
+ orders.sort((a,b)=>a.t-b.t);
+ return{menu,stock,orders,no,mine:[],info:{hours:'เปิดทุกวัน 09:00–21:00',addr:'123 ถนนตัวอย่าง ต.ในเมือง อ.เมือง',news:'โปรวันนี้: ตำถาดใหม่ แซ่บครบในถาดเดียว\nสั่งออนไลน์ได้ รับเองหรือให้ส่ง'}}
+}
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!db){db=seed();save()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){say('บันทึกไม่ได้ พื้นที่เก็บข้อมูลเต็ม ลองใช้รูปให้น้อยลง');return false}}
+function upload(file,max,done,type='image/jpeg'){if(!file)return;const im=new Image();
+ im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);done(c.toDataURL(type,.75))};
+ im.onerror=()=>say('เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ JPG หรือ PNG');im.src=URL.createObjectURL(file)}
+function setArt(k,v){load();db.info[k]=v;if(!save())load();render()}
+const artView=()=>`<h2>โลโก้และภาพปกร้าน</h2><div class="box">${[['logo','โลโก้',300,'image/png'],['cover','ภาพปก',900,'image/jpeg']].map(([k,n,max,t])=>`<div class="row"><span>${n}</span><input type="file" accept="image/*" onchange="upload(this.files[0],${max},u=>setArt('${k}',u),'${t}')">${db.info[k]?`<button onclick="setArt('${k}','')">เอารูปออก</button>`:''}</div>`).join('')}</div>`;
+const thumb=img=>`<span class="thumb">${pic({img:img||'📦'})}</span>`;
+const stockView=()=>`<div class="row"><h2>สต็อกวัตถุดิบ</h2><button class="pri" onclick="editStock(-1)">เพิ่มวัตถุดิบ</button></div><div class="box">${db.stock.map((s,i)=>`<div class="row"><span class="${s.q<=s.min?'warn':''}">${thumb(s.img)} ${s.q<=s.min?'⚠️ ใกล้หมด: ':''}${esc(s.n)}</span><span>คงเหลือ <input type="number" min="0" style="width:80px" value="${s.q}" onchange="db.stock[${i}].q=Math.max(0,+this.value);save();render()"> ${esc(s.u)} <button onclick="editStock(${i})">แก้</button> <button onclick="delStock(${i})">ลบ</button></span></div>`).join('')}</div>`;
+function editStock(i){const s=db.stock[i]||{n:'',q:0,min:5,u:'ที่',img:''};
+ const F=(k,n,t='text')=>`<label>${n}<br><input id="s_${k}" type="${t}" value="${esc(s[k]||'')}" style="width:100%"></label>`;
+ modal(`<h2>${i<0?'เพิ่มวัตถุดิบ':'แก้วัตถุดิบ'}</h2>${F('n','ชื่อ')}${F('q','คงเหลือ','number')}${F('min','เตือนเมื่อเหลือไม่เกิน','number')}${F('u','หน่วย')}<label>อัปโหลดรูป<br><input type="file" accept="image/*" onchange="upload(this.files[0],240,u=>{$('#s_img').value=u;$('#prev').src=u;$('#prev').hidden=false})"></label><img id="prev" class="logo" alt="ตัวอย่างรูป" ${/^(data:|https?:)/.test(s.img)?`src="${esc(s.img)}"`:'hidden'}>${F('img','หรือใส่อีโมจิ / ลิงก์รูป https://')}<button class="pri" onclick="keepStock(${i})">บันทึกวัตถุดิบ</button>`)}
+const recipes=(old,now)=>db.menu.forEach(m=>m.use=(m.use||'').split(',').map(x=>{const[n,q]=x.split(':');return n.trim()!==old?x:now?now+':'+q:''}).filter(Boolean).join(','));
+function keepStock(i){const v=k=>$('#s_'+k).value.trim(),n=v('n');if(!n||/[:,]/.test(n))return say('กรุณาใส่ชื่อ (ห้ามมีเครื่องหมาย : หรือ ,)');if(db.stock.some((s,j)=>j!==i&&s.n===n))return say('มีวัตถุดิบชื่อนี้แล้ว');
+ if(i>=0&&db.stock[i].n!==n)recipes(db.stock[i].n,n);const x={n,q:Math.max(0,+v('q')||0),min:Math.max(0,+v('min')||0),u:v('u')||'ที่',img:v('img')};if(i<0)db.stock.push(x);else db.stock[i]=x;if(!save())return load();shut();render()}
+function delStock(i){ask('ลบวัตถุดิบ '+db.stock[i].n+'?',()=>{recipes(db.stock[i].n);db.stock.splice(i,1);save();render()})}
+const menuAdmin=()=>`<div class="row"><h2>เมนู</h2><button class="pri" onclick="edit(0)">เพิ่มเมนู</button></div><div class="box">${db.menu.map(m=>`<div class="row"><span>${thumb(m.img)} ${esc(m.n)} · ${baht(m.p)}</span><span><button onclick="toggle(${m.id})">${m.on?'ขายอยู่':'ปิดขาย'}</button> <button onclick="edit(${m.id})">แก้</button> <button onclick="del(${m.id})">ลบ</button></span></div>`).join('')}</div>`;
+function unlock(){if(manage){manage=false;return render()}askPin('ใส่รหัสคนที่มีสิทธิ์แก้ไข',u=>{if(u.role==='staff')return say('รหัสพนักงานแก้ไขเมนูไม่ได้');manage=true;render()})}
+const userView=()=>`<h2>รหัสรายคน</h2><div class="box"><label><input type="checkbox" onchange="document.querySelectorAll('.code').forEach(e=>e.textContent=this.checked?e.dataset.p:'••••')"> แสดงรหัสทุกคนในรายการ</label>${(db.users||[]).map((u,i)=>`<div class="row"><span>${esc(u.name)} (${u.role==='help'?'แก้เมนูได้':'พนักงาน แก้ไม่ได้'}) รหัส <span class="code" data-p="${esc(u.pin)}">••••</span></span><button onclick="db.users.splice(${i},1);save();render()">ลบ</button></div>`).join('')}<div class="row" style="justify-content:flex-start"><input id="u_n" placeholder="ชื่อ"><input id="u_p" type="password" autocomplete="off" inputmode="numeric" maxlength="6" placeholder="รหัส 4–6 หลัก"><select id="u_r"><option value="staff">พนักงาน (แก้ไม่ได้)</option><option value="help">แก้เมนูได้</option></select><label><input type="checkbox" onchange="$('#u_p').type=this.checked?'text':'password'"> แสดงรหัส</label><button class="pri" onclick="addUser()">เพิ่มคน</button></div></div>`;
+function addUser(){const name=$('#u_n').value.trim(),pin=$('#u_p').value.trim();if(!name||!/^\d{4,6}$/.test(pin))return say('ใส่ชื่อ และรหัสตัวเลข 4–6 หลัก');if(who(pin))return say('รหัสนี้มีคนใช้แล้ว');(db.users=db.users||[]).push({name,pin,role:$('#u_r').value});save();render()}
+function dark(v){v=v??!document.body.classList.contains('dark');document.body.classList.toggle('dark',v);try{localStorage.setItem(KEY+'_dark',v?1:0)}catch(e){}}
+let ac;function beep(){try{ac=ac||new AudioContext();ac.resume();[0,.2].forEach(d=>{const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.12)})}catch(e){}}
+function modal(h){$('#dlg').innerHTML=h+'<p><button onclick="shut()">ปิด</button></p>';if(!$('#dlg').open)$('#dlg').showModal()}
+const shut=()=>$('#dlg').close();
 
-      <div class="med-box">
-        <p class="med-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          โรคประจำตัว / ประวัติแพ้ยา
-        </p>
-        <p class="med-text" id="emMed">ไม่มีข้อมูล</p>
-      </div>
+const TABS={cust:'ลูกค้า',staff:'รับออเดอร์',pos:'แคชเชียร์',own:'เจ้าของ'},ALLOW={staff:['owner','help','staff'],pos:['owner','help','staff'],own:['owner','help']};
+function say(t){$('#msg').innerHTML=`<p>${esc(t)}</p><button class="pri" onclick="$('#msg').close()">ตกลง</button>`;if(!$('#msg').open)$('#msg').showModal()}
+function ask(t,yes){say(t);const m=$('#msg');m.innerHTML=`<p>${esc(t)}</p><button class="pri" id="yes">ยืนยัน</button> <button onclick="$('#msg').close()">ยกเลิก</button>`;$('#yes').onclick=()=>{m.close();yes()}}
+const who=pin=>[{name:'เจ้าของ',pin:'1111',role:'owner'},{name:'ผู้ช่วย',pin:'2222',role:'help'},{name:'พนักงาน',pin:'3333',role:'staff'},...(db.users||[])].find(u=>u.pin===pin);
+function askPin(title,ok){const m=$('#msg');m.innerHTML=`<p>${title}</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัส"> <label style="display:block;margin:8px 0"><input type="checkbox" onchange="$('#pin').type=this.checked?'text':'password'"> แสดงรหัส</label><button class="pri" id="yes">เข้า</button> <button onclick="$('#msg').close()">ยกเลิก</button>`;m.showModal();
+ const done=()=>{const u=who($('#pin').value.trim());m.close();if(!u)return say('รหัสไม่ถูกต้อง');ok(u)};$('#yes').onclick=done;$('#pin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done()}}}
+function logout(){role=null;user='';go('cust')}
+function go(t){const open=()=>{tab=t;manage=false;if(t==='pos')try{ac=ac||new AudioContext();ac.resume()}catch(e){}render()};
+ if(t==='cust'||ALLOW[t].includes(role))return open();
+ askPin('ใส่รหัสเข้าหน้า'+TABS[t],u=>{if(!ALLOW[t].includes(u.role))return say('รหัสนี้ไม่มีสิทธิ์เข้าหน้านี้');role=u.role;user=u.name;open()})}
+function render(){
+ document.title=shop();$('#brand').innerHTML=`<div class="row" style="justify-content:flex-start;flex-wrap:nowrap">${db.info.logo?`<img class="logo" src="${esc(db.info.logo)}" alt="โลโก้ร้าน">`:'<span class="mark">🥗</span>'}<b class="shopname">${esc(shop())}</b></div>`;
+ $('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${v}</button>`).join('')+(role?'<button onclick="logout()">ออก ('+esc(user)+')</button>':'');
+ $('#app').innerHTML={cust:vCust,staff:vStaff,pos:vPos,own:vOwn}[tab]();
+}
+const pic=m=>/^(https?:|data:)/.test(m.img)?`<img src="${esc(m.img)}" alt="">`:`<span class="pic">${esc(m.img)}</span>`;
+const menuView=k=>`<div class="row" style="justify-content:flex-start">${[['f','อาหาร'],['d','เครื่องดื่ม']].map(([c,n])=>`<button class="${cat===c?'on':''}" onclick="cat='${c}';render()">${n}</button>`).join('')}</div><div class="grid">${db.menu.filter(m=>m.c===cat).map(m=>`<button class="box item" ${m.on?'':'disabled'} onclick="pick('${k}',${m.id})">${pic(m)}<div>${esc(m.n)}</div><b>${m.on?baht(m.p):'หมด'}</b></button>`).join('')}</div>`;
+const extras=m=>m.ex.split(',').filter(x=>x.trim()).map(x=>{const[n,p]=x.split(':');return{n:n.trim(),p:+p||0}});
+function pick(k,id){const m=db.menu.find(m=>m.id===id);
+ modal(`<h2>${esc(m.n)}</h2>${m.spicy?`<label>ระดับความเผ็ด <select id="sp">${[0,1,2,3,4,5].map(i=>`<option ${i===2?'selected':''}>${i}</option>`).join('')}</select></label>`:''}${extras(m).map(e=>`<label><input type="checkbox" class="ex" data-n="${esc(e.n)}" data-p="${e.p}"> ${esc(e.n)}${e.p?' +'+e.p:''}</label>`).join('')}<label>จำนวน <input id="qty" type="number" min="1" value="1"></label><button class="pri" onclick="add('${k}',${id})">ใส่ตะกร้า</button>`)}
+function add(k,id){const m=db.menu.find(m=>m.id===id),x=[...document.querySelectorAll('.ex:checked')];
+ cart[k].push({id,n:m.n,p:m.p+x.reduce((a,e)=>a+ +e.dataset.p,0),q:Math.max(1,Math.floor($('#qty').value)||1),o:[m.spicy?'เผ็ด '+$('#sp').value:'',...x.map(e=>e.dataset.n)].filter(Boolean).join(', ')});shut();render()}
+const total=a=>a.reduce((s,i)=>s+i.p*i.q,0);
+const lines=a=>a.map(i=>`<div class="row"><span>${esc(i.n)} ×${i.q}${i.o?` <small>(${esc(i.o)})</small>`:''}</span><span>${baht(i.p*i.q)}</span></div>`).join('');
+const cartView=k=>cart[k].length?cart[k].map((i,x)=>`<div class="row">${lines([i])}<button onclick="cart.${k}.splice(${x},1);render()">ลบ</button></div>`).join('')+`<h2>รวม ${baht(total(cart[k]))}</h2>`:'<p>ยังไม่มีรายการ แตะเมนูเพื่อเพิ่ม</p>';
+const sel=(k,list)=>`<select onchange="f.${k}=this.value;render()">${list.map(([v,n])=>`<option value="${v}" ${f[k]===v?'selected':''}>${n}</option>`).join('')}</select>`;
+const inp=(k,ph)=>`<input placeholder="${ph}" value="${esc(f[k])}" oninput="f.${k}=this.value">`;
+const qr=()=>{let s='';for(let y=0;y<21;y++)for(let x=0;x<21;x++)if((x*7+y*11+x*y)%5<2)s+=`M${x} ${y}h1v1h-1z`;return `<div style="text-align:center"><svg width="150" viewBox="-2 -2 25 25" style="background:#fff"><path d="${s}"/></svg><br><small>QR ตัวอย่าง สแกนจ่ายจริงไม่ได้</small></div>`};
 
-      <div class="card">
-        <h2 class="card-title">โทรติดต่อฉุกเฉินทันที</h2>
+function send(k){if(!cart[k].length)return say('ยังไม่มีรายการในตะกร้า');const on=k==='cust';
+ if(on&&(!f.name?.trim()||!f.tel?.trim()||(f.mode==='ให้ส่ง'&&!f.addr?.trim())))return say('กรุณากรอกชื่อ เบอร์โทร และที่อยู่ (ถ้าให้ส่ง)');
+ load();const o={no:++db.no,t:Date.now(),src:on?'online':'shop',where:on?`${f.mode}: ${f.name} ${f.tel} ${f.mode==='ให้ส่ง'?f.addr:''}`:f.where,items:cart[k],total:total(cart[k]),status:0,pay:null,want:on?f.pay:''};
+ db.orders.push(o);if(on)db.mine.push(o.no);cart[k]=[];save();render();modal(`<h2>ส่งออเดอร์แล้ว เลขที่ ${o.no}</h2><p>ยอด ${baht(o.total)}</p>${on&&f.pay==='pp'?qr():''}`)}
+function vCust(){const h=new Date().getHours(),i=db.info;
+ return `${i.cover?`<img class="cover" src="${esc(i.cover)}" alt="ภาพปกร้าน">`:''}<div class="box"><b>${h>=9&&h<21?'🟢 เปิดอยู่':'🔴 ปิดแล้ว (เดโมยังสั่งได้)'}</b><div>${esc(i.hours)}<br>${esc(i.addr)}</div><div class="row" style="justify-content:flex-start">${['Facebook','LINE','Grab','LINE MAN'].map(n=>`<a href="#" onclick="return false"><button>${n}</button></a>`).join('')}</div></div><div class="box"><h2 style="margin:0">ข่าวสารและโปรโมชั่น</h2><div style="white-space:pre-line">${esc(i.news)}</div></div>${menuView('cust')}<h2>ตะกร้าของคุณ</h2><div class="box">${cartView('cust')}<div class="row" style="justify-content:flex-start">${sel('mode',[['รับเอง','รับเอง'],['ให้ส่ง','ให้ส่ง']])}${sel('pay',[['cash','เงินสด'],['pp','พร้อมเพย์']])}${inp('name','ชื่อ')}${inp('tel','เบอร์โทร')}${f.mode==='ให้ส่ง'?inp('addr','ที่อยู่จัดส่ง'):''}</div>${f.pay==='pp'?qr():''}<button class="pri" onclick="send('cust')">ยืนยันสั่งอาหาร</button></div>${db.mine.length?'<h2>ออเดอร์ของฉัน</h2>'+db.orders.filter(o=>db.mine.includes(o.no)).reverse().map(o=>`<div class="box"><div class="row"><b>#${o.no}</b><b class="warn">${ST[o.status]}</b></div>${lines(o.items)}</div>`).join(''):''}`}
+function vStaff(){return `<h2>รับออเดอร์หน้าร้าน</h2><p>${sel('where',[['กลับบ้าน','กลับบ้าน'],...[1,2,3,4,5,6,7,8].map(i=>['โต๊ะ '+i,'โต๊ะ '+i])])}</p>${menuView('shop')}<div class="box">${cartView('shop')}<button class="pri" onclick="send('shop')">ส่งออเดอร์</button></div>`}
+function vPos(){const open=db.orders.filter(o=>o.status!==4&&(!o.pay||o.status<3)).reverse();
+ return `<div class="row"><h2>ออเดอร์ที่ต้องดูแล (${open.length})</h2><button onclick="beep()">ลองเสียงแจ้ง</button><button onclick="unlock()">${manage?'ปิดการแก้ไข':'🔒 แก้เมนูและรูปร้าน'}</button></div>${manage?artView()+menuAdmin()+stockView():''}${open.map(o=>`<div class="box"><div class="row"><b>#${o.no} ${o.src==='online'?'🛵 ออนไลน์':'🏠 หน้าร้าน'}</b><small>${new Date(o.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}</small></div><div>${esc(o.where)}${o.want?' · ลูกค้าเลือก'+PAY[o.want]:''}</div>${lines(o.items)}<div class="row"><b>${baht(o.total)}</b><select onchange="status(${o.no},+this.value)">${ST.map((s,i)=>i===4&&o.pay?'':`<option value="${i}" ${i===o.status?'selected':''}>${s}</option>`).join('')}</select>${o.pay?`<button onclick="receipt(${o.no})">จ่ายแล้ว ดูใบเสร็จ</button>`:`<button class="pri" onclick="bill(${o.no})">คิดเงิน</button>`}</div></div>`).join('')||'<p>ไม่มีออเดอร์ค้าง</p>'}`}
+const find=no=>db.orders.find(o=>o.no===no);
+function status(no,s){load();find(no).status=s;save();render()}
+function bill(no){const o=find(no);modal(`<h2>คิดเงิน #${no}: ${baht(o.total)}</h2><label>รับเงินสด <input id="got" type="number" inputmode="numeric" oninput="const c=this.value-${o.total};$('#chg').textContent=c<0?'ยังขาด '+-c+' ฿':'เงินทอน '+c+' ฿'"></label><p id="chg" class="warn"></p><button class="pri" onclick="paid(${no},'cash')">รับเงินสด</button><hr>${qr()}<button onclick="paid(${no},'pp')">ได้รับโอนพร้อมเพย์แล้ว</button>`)}
+function paid(no,m){const got=+$('#got').value;load();const o=find(no);if(o.pay)return shut();
+ if(m==='cash'&&got<o.total)return say('จำนวนเงินที่รับยังไม่พอ');
+ o.pay=m;if(m==='cash'){o.got=got}
+ o.items.forEach(i=>(db.menu.find(x=>x.id===i.id)?.use||'').split(',').forEach(u=>{const[n,q]=u.split(':'),s=db.stock.find(s=>s.n===n.trim());if(s)s.q=Math.max(0,s.q-(+q||0)*i.q)}));
+ save();render();receipt(no)}
+function receipt(no){const o=find(no);modal(`<div class="receipt"><center><b>${esc(shop())}</b><br>${esc(db.info.addr)}<br>ใบเสร็จตัวอย่าง #${no}<br>${new Date(o.t).toLocaleString('th-TH')}</center><hr>${lines(o.items)}<hr><div class="row"><b>รวม</b><b>${baht(o.total)}</b></div>ชำระด้วย${PAY[o.pay]}${o.got!=null?`<br>รับมา ${baht(o.got)} ทอน ${baht(o.got-o.total)}`:''}<center>ขอบคุณครับ</center></div>`)}
 
-        <a id="emCall1" href="#" class="call-btn">
-          <div>
-            <span class="call-info-title" id="emContact1Label">ผู้ติดต่อฉุกเฉิน 1</span>
-            <span class="call-info-num" id="emPhone1Text">-</span>
-          </div>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        </a>
+function bars(rows){const max=Math.max(1,...rows.map(r=>r[1]));return rows.map(([n,v])=>`<div class="row" style="flex-wrap:nowrap"><small style="width:110px">${esc(n)}</small><div style="flex:1"><div class="bar" style="width:${v/max*100}%"></div></div><small>${v.toLocaleString()}</small></div>`).join('')}
+let view='dash';
+const card=(t,v)=>`<div class="box kpi"><small>${t}</small><b>${v}</b></div>`,panel=(t,h)=>`<div class="box"><b>${t}</b>${h}</div>`;
+const cols=r=>{const max=Math.max(1,...r.map(x=>x[1]));return `<div class="cols">${r.map(([n,v])=>`<div title="${n}: ${baht(v)}"><i style="height:${v/max*130}px"></i><small>${r.length<=7?n:parseInt(n)}</small></div>`).join('')}</div><small>สูงสุด ${baht(max)}</small>`};
+const line=r=>{const max=Math.max(1,...r.map(x=>x[1])),p=r.map((x,i)=>`${5+i*290/(r.length-1)},${135-x[1]/max*125}`);return `<svg viewBox="0 0 300 140" style="width:100%"><polyline points="${p.join(' ')}" fill="none" stroke="var(--o)" stroke-width="2.5"/>${p.map((q,i)=>`<circle cx="${q.split(',')[0]}" cy="${q.split(',')[1]}" r="3" fill="var(--g)"><title>${r[i][0]}: ${baht(r[i][1])}</title></circle>`).join('')}</svg><div class="row"><small>${r[0][0]}</small><small>สูงสุด ${baht(max)}</small><small>${r.at(-1)[0]}</small></div>`};
+const pie=r=>{const sum=r.reduce((a,x)=>a+x[1],0),C=['var(--o)','var(--g)'];if(!sum)return'<p>ยังไม่มียอดขาย</p>';const p=r[0][1]/sum*100;return `<div class="row" style="justify-content:flex-start;gap:16px"><div class="donut" style="background:conic-gradient(${C[0]} ${p}%,${C[1]} 0)"></div><div>${r.map(([n,v],i)=>`<div><span style="color:${C[i]}">⬤</span> ${n} ${baht(v)} (${Math.round(v/sum*100)}%)</div>`).join('')}</div></div>`};
+function report(){const from=new Date();from.setHours(0,0,0,0);from.setDate(from.getDate()-range+1);
+ const paidAll=db.orders.filter(o=>o.pay),a=paidAll.filter(o=>o.t>=from),sum=x=>x.reduce((s,o)=>s+o.total,0),top={};a.forEach(o=>o.items.forEach(i=>top[i.n]=(top[i.n]||0)+i.q));
+ const N=Math.max(range,7),list=Array.from({length:N},(_,i)=>{const d=new Date();d.setDate(d.getDate()-N+1+i);return{n:d.toLocaleDateString('th-TH',{day:'numeric',month:'short'}),o:paidAll.filter(o=>day(o.t)===day(d))}}),days=list.map(d=>[d.n,sum(d.o)]);
+ const pays=Object.entries(PAY).map(([k,n])=>[n,sum(a.filter(o=>o.pay===k))]),chan=[['ออนไลน์',sum(a.filter(o=>o.src==='online'))],['หน้าร้าน',sum(a.filter(o=>o.src==='shop'))]],best=bars(Object.entries(top).sort((x,y)=>y[1]-x[1]).slice(0,5)),trend=`ยอดขายรายวัน ${N} วันล่าสุด`;
+ const body={dash:()=>`<div class="grid">${card('ยอดขาย',baht(sum(a)))}${card('จำนวนบิล',a.length)}${card('เฉลี่ยต่อบิล',baht(a.length?Math.round(sum(a)/a.length):0))}${card('เงินสด',baht(pays[0][1]))}${card('พร้อมเพย์',baht(pays[1][1]))}</div>${panel(trend,cols(days))}${panel('5 อันดับขายดี (จาน/แก้ว)',best)}`,
+  bar:()=>panel(trend,cols(days))+panel('5 อันดับขายดี',best),
+  line:()=>panel(trend,line(days)),
+  pie:()=>panel('วิธีชำระเงิน',pie(pays))+panel('ช่องทางขาย',pie(chan)),
+  table:()=>`<div class="box" style="overflow:auto"><table><tr><th>วันที่</th><th>บิล</th><th>เงินสด</th><th>พร้อมเพย์</th><th>รวม</th></tr>${list.slice(-range).reverse().map(d=>`<tr><td>${d.n}</td><td>${d.o.length}</td><td>${sum(d.o.filter(o=>o.pay==='cash')).toLocaleString()}</td><td>${sum(d.o.filter(o=>o.pay==='pp')).toLocaleString()}</td><td><b>${sum(d.o).toLocaleString()}</b></td></tr>`).join('')}</table></div>`};
+ const tabs=(list,cur,v)=>`<div class="row" style="justify-content:flex-start">${list.map(([k,n])=>`<button class="${cur===k?'on':''}" onclick="${v}=${typeof k==='string'?`'${k}'`:k};render()">${n}</button>`).join('')}</div>`;
+ return `<h2>รายงานยอดขาย</h2>${tabs([[1,'วันนี้'],[7,'7 วัน'],[30,'30 วัน']],range,'range')}${tabs([['dash','📊 แดชบอร์ด'],['bar','กราฟแท่ง'],['line','กราฟเส้น'],['pie','กราฟวงกลม'],['table','ตาราง']],view,'view')}${body[view]()}`}
+function vOwn(){return `${role==='owner'?report():''}${stockView()}
+${artView()}${menuAdmin()}${role==='owner'?userView():''}
+<h2>ข้อมูลร้านและข่าวสาร</h2><div class="box">${role==='owner'?`<label>ชื่อร้าน<br><input id="shopname" maxlength="40" value="${esc(shop())}" style="width:100%"></label><button class="pri" onclick="db.info.name=$('#shopname').value.trim();save();render();say('เปลี่ยนชื่อร้านแล้ว')">บันทึกชื่อร้าน</button>`:''}${[['hours','เวลาเปิด'],['addr','ที่อยู่'],['news','ข่าวสาร/โปรโมชั่น']].map(([k,n])=>`<label>${n}<br><textarea id="i_${k}" rows="${k==='news'?3:1}" style="width:100%">${esc(db.info[k])}</textarea></label>`).join('')}<button class="pri" onclick="['hours','addr','news'].forEach(k=>db.info[k]=$('#i_'+k).value);save();say('บันทึกแล้ว')">บันทึกข้อมูลร้าน</button></div>
+${role==='owner'?'<button onclick="reset()">รีเซ็ตข้อมูลตัวอย่าง</button>':''}`}
+function toggle(id){const m=db.menu.find(m=>m.id===id);m.on=!m.on;save();render()}
+function del(id){ask('ลบเมนูนี้?',()=>{db.menu=db.menu.filter(m=>m.id!==id);save();render()})}
+function reset(){ask('ล้างข้อมูลแล้วสร้างตัวอย่างใหม่? (รหัสรายคนยังอยู่)',()=>{db={...seed(),users:db.users};cart={cust:[],shop:[]};save();render()})}
+function edit(id){const m=db.menu.find(m=>m.id===id)||{n:'',p:0,img:'🍽️',c:'f',use:'',ex:'',spicy:false};
+ const F=(k,n,t='text')=>`<label>${n}<br><input id="e_${k}" type="${t}" value="${esc(m[k])}" style="width:100%"></label>`;
+ modal(`<h2>${id?'แก้เมนู':'เพิ่มเมนู'}</h2>${F('n','ชื่อ')}${F('p','ราคา','number')}<label>อัปโหลดรูปเมนู<br><input type="file" accept="image/*" onchange="upload(this.files[0],360,u=>{$('#e_img').value=u;$('#prev').src=u;$('#prev').hidden=false})"></label><img id="prev" class="logo" alt="ตัวอย่างรูป" hidden>${F('img','หรือใส่อีโมจิ / ลิงก์รูป https://')}<label>หมวด <select id="e_c"><option value="f">อาหาร</option><option value="d" ${m.c==='d'?'selected':''}>เครื่องดื่ม</option></select></label><label><input type="checkbox" id="e_sp" ${m.spicy?'checked':''}> เลือกระดับเผ็ดได้</label>${F('ex','ตัวเลือกเสริม เช่น ใส่ปู:0,ไข่เค็ม:10')}${F('use','ตัดสต็อก เช่น หมู:1,มะนาว:1')}<button class="pri" onclick="keep(${id})">บันทึกเมนู</button>`)}
+function keep(id){const v=k=>$('#e_'+k).value.trim();if(!v('n')||!(+v('p')>0))return say('กรุณาใส่ชื่อและราคา');
+ const m={id:id||Math.max(0,...db.menu.map(m=>m.id),...db.orders.flatMap(o=>o.items.map(i=>i.id)))+1,n:v('n'),p:+v('p'),img:v('img')||'🍽️',c:v('c'),ex:v('ex'),use:v('use'),spicy:$('#e_sp').checked,on:true},i=db.menu.findIndex(x=>x.id===id);
+ if(i<0)db.menu.push(m);else db.menu[i]={...m,on:db.menu[i].on};if(!save())return load();shut();render()}
 
-        <a id="emCall2" href="#" class="call-btn call-btn-secondary hidden">
-          <div>
-            <span class="call-info-title" id="emContact2Label">ผู้ติดต่อฉุกเฉิน 2</span>
-            <span class="call-info-num" id="emPhone2Text">-</span>
-          </div>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        </a>
-
-        <a href="tel:1669" class="call-btn call-btn-1669">
-          <div>
-            <span class="call-info-title">เจ็บป่วยฉุกเฉิน / รถพยาบาล</span>
-            <span class="call-info-num">โทร 1669</span>
-          </div>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        </a>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">ส่งพิกัดจุดเกิดเหตุให้ญาติ</h2>
-        <button type="button" class="btn btn-primary btn-block" id="btnGetGps" onclick="getLocation()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          ดึงพิกัด GPS ปัจจุบัน
-        </button>
-
-        <div id="gpsBox" class="gps-result hidden">
-          <div id="gpsText" style="word-break: break-word; font-weight: 600;"></div>
-          <div class="gps-share-grid">
-            <a id="btnShareLine" href="#" target="_blank" class="btn btn-line btn-sm">ส่งเข้า LINE</a>
-            <a id="btnShareSms" href="#" class="btn btn-outline btn-sm">ส่งข้อความ SMS</a>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="copyGpsText()">คัดลอกข้อความและลิงก์แผนที่</button>
-        </div>
-      </div>
-
-      <div style="display:flex; flex-direction:column; gap:8px; margin-top:18px;">
-        <button type="button" class="btn btn-outline btn-block" onclick="openPinModal()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          แก้ไขข้อมูล (สำหรับเจ้าของ)
-        </button>
-        <button type="button" class="btn btn-ghost-light btn-sm" style="color:#475569;" onclick="goManager()">
-          ไปหน้าจัดการ / สร้าง Safety Tag ใหม่
-        </button>
-      </div>
-    </div>
-
-    <!-- ==================== MANAGER VIEW ==================== -->
-    <div id="managerView">
-      <div class="hero-card">
-        <div class="hero-top">
-          <div class="hero-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-          </div>
-          <div>
-            <h1 class="hero-title">Safety Tag Manager</h1>
-            <p class="hero-sub">สร้างลิงก์บัตรฉุกเฉินฝังข้อมูลสำหรับพวงกุญแจ NFC</p>
-          </div>
-        </div>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-amber btn-sm" onclick="loadDemo()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            โหลดข้อมูลตัวอย่าง
-          </button>
-          <button type="button" class="btn btn-ghost-light btn-sm" onclick="toggleImportBox()">
-            นำเข้าจากลิงก์เดิม
-          </button>
-        </div>
-      </div>
-
-      <!-- Import existing URL box -->
-      <div id="importBox" class="card hidden">
-        <h2 class="card-title">นำเข้าข้อมูลจากลิงก์ NFC เดิม</h2>
-        <div class="form-group">
-          <label>วางลิงก์ Safety Tag เดิมที่ต้องการแก้ไข</label>
-          <input type="text" id="importUrlInput" placeholder="https://.../?d=..." />
-        </div>
-        <button type="button" class="btn btn-primary btn-block" onclick="importFromUrl()">ดึงข้อมูลมาแก้ไข</button>
-      </div>
-
-      <!-- Form -->
-      <div class="card">
-        <h2 class="card-title" id="formHeaderTitle">สร้าง / บันทึก Safety Tag</h2>
-        <form id="tagForm" onsubmit="saveTag(event)">
-          <div class="grid-2">
-            <div class="form-group">
-              <label>รหัส Tag <span class="req">*</span></label>
-              <input type="text" id="fId" placeholder="เช่น TAG-01" required />
-            </div>
-            <div class="form-group">
-              <label>กรุ๊ปเลือด <span class="req">*</span></label>
-              <select id="fBlood" required>
-                <option value="O+">O+ (โอ บวก)</option>
-                <option value="O-">O- (โอ ลบ)</option>
-                <option value="A+">A+ (เอ บวก)</option>
-                <option value="A-">A- (เอ ลบ)</option>
-                <option value="B+">B+ (บี บวก)</option>
-                <option value="B-">B- (บี ลบ)</option>
-                <option value="AB+">AB+ (เอบี บวก)</option>
-                <option value="AB-">AB- (เอบี ลบ)</option>
-                <option value="ไม่ทราบ">ไม่ทราบกรุ๊ปเลือด</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>ชื่อ-นามสกุล ผู้พกพา <span class="req">*</span></label>
-            <input type="text" id="fName" placeholder="เช่น นายสมชาย ใจดี" required />
-          </div>
-
-          <div class="form-group">
-            <label>โรคประจำตัว / ประวัติแพ้ยา</label>
-            <textarea id="fMed" rows="2" placeholder="เช่น ความดันโลหิตสูง, แพ้ยาเพนิซิลลิน (เว้นว่างได้)"></textarea>
-          </div>
-
-          <div class="grid-2">
-            <div class="form-group">
-              <label>ผู้ติดต่อฉุกเฉิน 1 <span class="req">*</span></label>
-              <input type="text" id="fC1" placeholder="เช่น สมหญิง (ภรรยา)" required />
-            </div>
-            <div class="form-group">
-              <label>เบอร์โทร 1 <span class="req">*</span></label>
-              <input type="tel" id="fP1" placeholder="0812345678" required />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="form-group">
-              <label>ผู้ติดต่อฉุกเฉิน 2 (ถ้ามี)</label>
-              <input type="text" id="fC2" placeholder="เช่น เอก (ลูกชาย)" />
-            </div>
-            <div class="form-group">
-              <label>เบอร์โทร 2</label>
-              <input type="tel" id="fP2" placeholder="0898765432" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>รหัส PIN 4 หลัก (ใช้ยืนยันเมื่อแก้ไขข้อมูล) <span class="req">*</span></label>
-            <input type="password" id="fPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="ตั้งตัวเลข 4 หลัก เช่น 1234" required />
-            <div class="hint">ข้อมูลทั้งหมดจะถูกเข้ารหัสในลิงก์ เพื่อเขียนลงพวงกุญแจ NFC</div>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-block">บันทึกและสร้างลิงก์ NFC</button>
-        </form>
-      </div>
-
-      <!-- Saved List -->
-      <div class="card">
-        <h2 class="card-title">รายการ Safety Tag ที่สร้างไว้</h2>
-        <div id="tagList"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PIN Modal -->
-  <div id="pinModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h3 style="margin:0 0 8px;">ยืนยันรหัส PIN เจ้าของบัตร</h3>
-      <p style="margin:0 0 12px; font-size:0.9rem; color:#475569;">กรอกรหัส PIN 4 หลักเพื่อเปิดแก้ไขข้อมูล</p>
-      <input type="password" id="pinVerifyInput" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:1.3rem; letter-spacing:6px; margin-bottom:12px;" />
-      <div class="grid-2">
-        <button type="button" class="btn btn-outline" onclick="closePinModal()">ยกเลิก</button>
-        <button type="button" class="btn btn-primary" onclick="verifyPin()">ยืนยัน</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
-
-  <script>
-    const STORAGE_KEY = 'safety_tag_items_v2';
-    let activeEmergencyData = null;
-    let currentGpsMessage = '';
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
-    }
-
-    // UTF-8 Safe Base64URL Encode & Decode
-    function encodePayload(obj) {
-      const clean = {};
-      for (const [k, v] of Object.entries(obj)) {
-        if (v !== undefined && v !== null && String(v).trim() !== '') {
-          clean[k] = String(v).trim();
-        }
-      }
-      const json = JSON.stringify(clean);
-      const bytes = new TextEncoder().encode(json);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
-      }
-      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
-    function decodePayload(str) {
-      try {
-        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) {
-          bytes[i] = bin.charCodeAt(i);
-        }
-        return JSON.parse(new TextDecoder().decode(bytes));
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function getBaseUrl() {
-      return window.location.origin + window.location.pathname;
-    }
-
-    function buildTagUrl(item) {
-      const encoded = encodePayload(item);
-      return `${getBaseUrl()}?d=${encoded}`;
-    }
-
-    function getByteLength(str) {
-      return new TextEncoder().encode(str).length;
-    }
-
-    function getSavedTags() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function setSavedTags(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
-
-    function renderTagList() {
-      const list = getSavedTags();
-      const container = document.getElementById('tagList');
-      if (!list.length) {
-        container.innerHTML = '<p style="color:#64748b; font-size:0.9rem; margin:0;">ยังไม่มีรายการที่บันทึกไว้ กรอกฟอร์มด้านบนหรือกด "โหลดข้อมูลตัวอย่าง" เพื่อเริ่มต้นครับ</p>';
-        return;
-      }
-
-      container.innerHTML = list.map((item, idx) => {
-        const fullUrl = buildTagUrl(item);
-        const bytes = getByteLength(fullUrl);
-        const chipHint = bytes <= 137
-          ? `ขนาด ${bytes} Bytes (ใช้ได้กับ NTAG213 / 215 / 216)`
-          : `ขนาด ${bytes} Bytes (แนะนำชิป NTAG215 หรือ NTAG216)`;
-        const badgeClass = bytes <= 492 ? 'byte-ok' : 'byte-warn';
-
-        return `
-          <div class="tag-item">
-            <div class="tag-item-head">
-              <div>
-                <div style="font-weight:800; font-size:1.05rem;">${escapeHtml(item.n)}</div>
-                <div style="font-size:0.83rem; color:#475569;">รหัส: <strong>${escapeHtml(item.i)}</strong> • ติดต่อ: ${escapeHtml(item.p1)}</div>
-              </div>
-              <span class="tag-badge">${escapeHtml(item.b)}</span>
-            </div>
-            <div class="byte-pill ${badgeClass}">${chipHint}</div>
-            <div class="tag-btn-row">
-              <button type="button" class="btn btn-outline btn-sm" onclick="previewTag(${idx})">ดูตัวอย่างบัตร</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="copyTagUrl(${idx})">คัดลอกลิงก์ NFC</button>
-            </div>
-            <div class="tag-btn-sub">
-              <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="editTag(${idx})">แก้ไข</button>
-              <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" onclick="deleteTag(${idx})">ลบ</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function saveTag(e) {
-      e.preventDefault();
-      const item = {
-        i: document.getElementById('fId').value.trim().toUpperCase(),
-        b: document.getElementById('fBlood').value,
-        n: document.getElementById('fName').value.trim(),
-        m: document.getElementById('fMed').value.trim(),
-        c1: document.getElementById('fC1').value.trim(),
-        p1: document.getElementById('fP1').value.trim(),
-        c2: document.getElementById('fC2').value.trim(),
-        p2: document.getElementById('fP2').value.trim(),
-        u: document.getElementById('fPin').value.trim()
-      };
-
-      const list = getSavedTags();
-      const existIdx = list.findIndex(x => x.i === item.i);
-      if (existIdx >= 0) {
-        list[existIdx] = item;
-      } else {
-        list.unshift(item);
-      }
-      setSavedTags(list);
-      renderTagList();
-      showToast('บันทึกข้อมูลและสร้างลิงก์ NFC เรียบร้อย');
-    }
-
-    function loadDemo() {
-      document.getElementById('fId').value = 'TAG-01';
-      document.getElementById('fBlood').value = 'O+';
-      document.getElementById('fName').value = 'นายสมชาย ใจดี (คุณตาสมชาย)';
-      document.getElementById('fMed').value = 'ความดันโลหิตสูง, แพ้ยาเพนิซิลลิน';
-      document.getElementById('fC1').value = 'สมหญิง (ลูกสาว)';
-      document.getElementById('fP1').value = '0812345678';
-      document.getElementById('fC2').value = 'เอก (ลูกชาย)';
-      document.getElementById('fP2').value = '0898765432';
-      document.getElementById('fPin').value = '1234';
-      showToast('โหลดข้อมูลตัวอย่างแล้ว (PIN: 1234) กดบันทึกได้เลย');
-    }
-
-    function fillForm(item) {
-      document.getElementById('fId').value = item.i || '';
-      document.getElementById('fBlood').value = item.b || 'O+';
-      document.getElementById('fName').value = item.n || '';
-      document.getElementById('fMed').value = item.m || '';
-      document.getElementById('fC1').value = item.c1 || '';
-      document.getElementById('fP1').value = item.p1 || '';
-      document.getElementById('fC2').value = item.c2 || '';
-      document.getElementById('fP2').value = item.p2 || '';
-      document.getElementById('fPin').value = item.u || '';
-    }
-
-    function editTag(idx) {
-      const list = getSavedTags();
-      if (!list[idx]) return;
-      fillForm(list[idx]);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('ดึงข้อมูลขึ้นฟอร์มด้านบนแล้ว แก้ไขแล้วกดบันทึกได้เลย');
-    }
-
-    function deleteTag(idx) {
-      const list = getSavedTags();
-      list.splice(idx, 1);
-      setSavedTags(list);
-      renderTagList();
-      showToast('ลบรายการเรียบร้อย');
-    }
-
-    function previewTag(idx) {
-      const list = getSavedTags();
-      if (!list[idx]) return;
-      window.location.href = buildTagUrl(list[idx]);
-    }
-
-    function copyTagUrl(idx) {
-      const list = getSavedTags();
-      if (!list[idx]) return;
-      const url = buildTagUrl(list[idx]);
-      copyText(url, 'คัดลอกลิงก์ NFC แล้ว นำไปวางในแอป NFC Tools ได้เลย');
-    }
-
-    function copyText(text, successMsg) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
-      } else {
-        fallbackCopy(text, successMsg);
-      }
-    }
-
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(successMsg);
-    }
-
-    function toggleImportBox() {
-      document.getElementById('importBox').classList.toggle('hidden');
-    }
-
-    function importFromUrl() {
-      const raw = document.getElementById('importUrlInput').value.trim();
-      try {
-        const u = new URL(raw.startsWith('http') ? raw : 'https://' + raw);
-        const d = u.searchParams.get('d');
-        const decoded = d ? decodePayload(d) : null;
-        if (!decoded) {
-          showToast('ไม่พบข้อมูลในลิงก์นี้ กรุณาตรวจสอบลิงก์อีกครั้ง');
-          return;
-        }
-        fillForm(decoded);
-        document.getElementById('importBox').classList.add('hidden');
-        showToast('นำเข้าข้อมูลสำเร็จ แก้ไขแล้วกดบันทึกเพื่อรับลิงก์ใหม่');
-      } catch (e) {
-        showToast('รูปแบบลิงก์ไม่ถูกต้อง');
-      }
-    }
-
-    // Emergency Mode Rendering
-    function showEmergencyMode(data) {
-      activeEmergencyData = data;
-      document.getElementById('managerView').classList.add('hidden');
-      document.getElementById('emergencyView').classList.remove('hidden');
-
-      document.getElementById('emTagId').textContent = data.i || 'SAFETY-TAG';
-      document.getElementById('emName').textContent = data.n || '-';
-      document.getElementById('emBlood').textContent = data.b || '-';
-      document.getElementById('emMed').textContent = data.m ? data.m : 'ไม่มีข้อมูลโรคประจำตัว / ไม่แพ้ยา';
-
-      const cleanP1 = (data.p1 || '').replace(/[^0-9+]/g, '');
-      document.getElementById('emContact1Label').textContent = data.c1 || 'ผู้ติดต่อฉุกเฉิน 1';
-      document.getElementById('emPhone1Text').textContent = data.p1 || '-';
-      document.getElementById('emCall1').href = `tel:${cleanP1}`;
-
-      if (data.p2) {
-        const cleanP2 = data.p2.replace(/[^0-9+]/g, '');
-        document.getElementById('emContact2Label').textContent = data.c2 || 'ผู้ติดต่อฉุกเฉิน 2';
-        document.getElementById('emPhone2Text').textContent = data.p2;
-        document.getElementById('emCall2').href = `tel:${cleanP2}`;
-        document.getElementById('emCall2').classList.remove('hidden');
-      }
-    }
-
-    function getLocation() {
-      if (!navigator.geolocation) {
-        showToast('เบราว์เซอร์นี้ไม่รองรับการดึงพิกัด GPS');
-        return;
-      }
-      const btn = document.getElementById('btnGetGps');
-      btn.textContent = 'กำลังค้นหาตำแหน่ง GPS...';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          btn.textContent = 'อัปเดตพิกัด GPS อีกครั้ง';
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          const mapUrl = `https://maps.google.com/?q=${lat},${lng}`;
-          const person = activeEmergencyData ? activeEmergencyData.n : 'ผู้พกพาบัตรฉุกเฉิน';
-          currentGpsMessage = `แจ้งเหตุฉุกเฉิน! พบพวงกุญแจ Safety Tag ของ ${person} ตำแหน่งปัจจุบัน: ${mapUrl}`;
-
-          document.getElementById('gpsText').textContent = currentGpsMessage;
-          document.getElementById('btnShareLine').href = `https://line.me/R/msg/text/?${encodeURIComponent(currentGpsMessage)}`;
-          const smsTarget = activeEmergencyData && activeEmergencyData.p1 ? activeEmergencyData.p1.replace(/[^0-9+]/g, '') : '';
-          document.getElementById('btnShareSms').href = `sms:${smsTarget}?body=${encodeURIComponent(currentGpsMessage)}`;
-          document.getElementById('gpsBox').classList.remove('hidden');
-        },
-        () => {
-          btn.textContent = 'ดึงพิกัด GPS ปัจจุบัน';
-          showToast('ไม่สามารถดึงพิกัดได้ กรุณาเปิด GPS/Location ของมือถือ');
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    }
-
-    function copyGpsText() {
-      if (currentGpsMessage) {
-        copyText(currentGpsMessage, 'คัดลอกข้อความและพิกัดแผนที่เรียบร้อย');
-      }
-    }
-
-    function openPinModal() {
-      document.getElementById('pinVerifyInput').value = '';
-      document.getElementById('pinModal').style.display = 'flex';
-      document.getElementById('pinVerifyInput').focus();
-    }
-
-    function closePinModal() {
-      document.getElementById('pinModal').style.display = 'none';
-    }
-
-    function verifyPin() {
-      const entered = document.getElementById('pinVerifyInput').value.trim();
-      const expected = activeEmergencyData && activeEmergencyData.u ? String(activeEmergencyData.u) : '1234';
-      if (entered === expected) {
-        closePinModal();
-        document.getElementById('emergencyView').classList.add('hidden');
-        document.getElementById('managerView').classList.remove('hidden');
-        fillForm(activeEmergencyData);
-        renderTagList();
-        showToast('ยืนยัน PIN ถูกต้อง แก้ไขข้อมูลแล้วกดบันทึกเพื่อรับลิงก์ใหม่');
-      } else {
-        showToast('รหัส PIN ไม่ถูกต้อง');
-      }
-    }
-
-    function goManager() {
-      window.location.href = getBaseUrl();
-    }
-
-    // Init routing
-    (function init() {
-      const params = new URLSearchParams(window.location.search);
-      const d = params.get('d');
-      if (d) {
-        const decoded = decodePayload(d);
-        if (decoded && decoded.n) {
-          showEmergencyMode(decoded);
-          return;
-        }
-      }
-      renderTagList();
-    })();
-  </script>
+onstorage=e=>{if(e.key!==KEY)return;const last=db.no;load();if(tab==='pos'&&db.no>last)beep();if(!$('#dlg').open&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()};
+let d;try{d=localStorage.getItem(KEY+'_dark')}catch(e){}
+dark(d==null?matchMedia('(prefers-color-scheme:dark)').matches:d==='1');
+load();render();
+</script>
 </body>
 </html>
